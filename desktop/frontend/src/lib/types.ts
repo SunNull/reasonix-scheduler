@@ -606,7 +606,7 @@ export interface MemoryView {
 }
 
 // SettingsTab is the top-level navigation item in the Settings Centre modal.
-export type SettingsTab = "general" | "models" | "providers" | "bots" | "mcp" | "skills" | "memory" | "hooks" | "permissions" | "sandbox" | "network" | "appearance" | "updates";
+export type SettingsTab = "general" | "models" | "providers" | "bots" | "mcp" | "skills" | "memory" | "hooks" | "permissions" | "sandbox" | "network" | "appearance" | "updates" | "tasks";
 
 // Settings panel payloads (desktop/settings_app.go).
 export interface ProviderView {
@@ -861,6 +861,32 @@ export interface SettingsView {
   providerKinds: string[]; // provider implementations the kernel registered (for the kind picker)
   autoApproveTools: boolean;
   bypass: boolean; // legacy JSON key for live YOLO/full-access tool auto-approval
+}
+
+// ScheduledTask is the frontend view of a desktop scheduler task.
+export interface ScheduledTask {
+  id: string;
+  tabId: string;
+  name: string;
+  type: "interval" | "daily" | "once";
+  pattern: string;
+  prompt: string;
+  enabled: boolean;
+  nextRun: string;
+  lastRun?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// TaskInput is the payload for creating or updating a scheduled task.
+export interface TaskInput {
+  id?: string;
+  tabId: string;
+  name: string;
+  type: string;
+  pattern: string;
+  prompt: string;
+  enabled: boolean;
 }
 
 // Auto-updater payloads (desktop/updater.go). UpdateInfo drives the update banner;

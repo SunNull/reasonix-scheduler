@@ -45,6 +45,7 @@ import (
 	"reasonix/internal/plugin"
 	"reasonix/internal/provider"
 	"reasonix/internal/skill"
+	"reasonix/desktop/scheduler"
 )
 
 // eventChannel is the Wails runtime event name the frontend subscribes to for the
@@ -56,7 +57,7 @@ const eventChannel = "agent:event"
 // singleInstanceID is used by Wails to route a second desktop launch back to the
 // running instance. Keep it stable across releases so launcher/Dock/taskbar
 // reopen behavior remains predictable on every platform.
-const singleInstanceID = "com.reasonix.desktop"
+const singleInstanceID = "com.reasonix.desktop.test"
 
 var updateBuiltInCodegraph = codegraph.UpdateWithClient
 
@@ -113,6 +114,7 @@ type App struct {
 	mediaTokens *mediaTokenStore
 	botInstalls map[string]*botInstallSession
 	botRuntime  *desktopBotRuntime
+	sched      *scheduler.Scheduler
 
 	builtInMCPUpdatesMu sync.RWMutex
 	builtInMCPUpdates   map[string]BuiltInMCPUpdateStatus
@@ -334,6 +336,8 @@ func (a *App) startup(ctx context.Context) {
 	a.goSafe("sendStartupPing", a.sendStartupPing)
 	a.goSafe("flushMetrics", a.flushMetrics)
 	a.goSafe("flushPendingCrash", a.flushPendingCrash)
+	a.sched = scheduler.New(a.SubmitToTab)
+	a.goSafe("scheduler", a.sched.Run)
 }
 
 func (a *App) beforeClose(ctx context.Context) bool {

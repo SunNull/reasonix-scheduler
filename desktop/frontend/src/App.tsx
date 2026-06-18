@@ -23,6 +23,7 @@ import {
   Pencil,
   Trash2,
   Brain,
+  Clock,
   Cpu,
   Palette,
 } from "lucide-react";
@@ -44,6 +45,7 @@ import { StatusBar } from "./components/StatusBar";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
 import { SettingsPanel, type SettingsInitialFocus } from "./components/SettingsPanel";
+import { ScheduledTasksPage } from "./components/ScheduledTasksPage";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { ContextPanel } from "./components/ContextPanel";
 import { WorkspacePanel } from "./components/WorkspacePanel";
@@ -864,6 +866,7 @@ export default function App() {
   // clearing the key mid-session is the Settings panel's job, not the gate's.
   const [needsOnboarding, setNeedsOnboarding] = useState<boolean | null>(null);
   const [settingsTarget, setSettingsTarget] = useState<SettingsTab | null>(null);
+  const [tasksPanelOpen, setTasksPanelOpen] = useState(false);
   const [settingsFocus, setSettingsFocus] = useState<SettingsInitialFocus | null>(null);
   const [desktopLayoutStyle, setDesktopLayoutStyle] = useState<DesktopLayoutStyle>("classic");
   const [startupUpdateChecksEnabled, setStartupUpdateChecksEnabled] = useState<boolean | null>(null);
@@ -2663,6 +2666,19 @@ export default function App() {
                     <span className="sr-only">{t("topbar.settings")}</span>
                   </button>
                 </Tooltip>
+                <Tooltip label={t("topbar.scheduledTasks")} fill side="top">
+                  <button
+                    className="sidebar__utility-button"
+                    type="button"
+                    onClick={() => {
+                      closeTransientOverlays();
+                      setTasksPanelOpen(true);
+                    }}
+                  >
+                    <Clock size={16} aria-hidden="true" />
+                    <span className="sr-only">{t("topbar.scheduledTasks")}</span>
+                  </button>
+                </Tooltip>
               </div>
             </nav>
           ) : (
@@ -2696,6 +2712,18 @@ export default function App() {
                 >
                   <SettingsIcon size={15} />
                   <span>{t("topbar.settings")}</span>
+                </button>
+              </Tooltip>
+              <Tooltip label={t("topbar.scheduledTasks")} fill side="right" disabled={sidebarNavTooltipDisabled}>
+                <button
+                  className="sidebar__navitem"
+                  onClick={() => {
+                    closeTransientOverlays();
+                    setTasksPanelOpen(true);
+                  }}
+                >
+                  <Clock size={15} />
+                  <span>{t("topbar.scheduledTasks")}</span>
                 </button>
               </Tooltip>
             </nav>
@@ -2837,6 +2865,20 @@ export default function App() {
                 >
                   <Command size={14} />
                   <span>{t("topicBar.command")}</span>
+                </button>
+              </Tooltip>
+              <Tooltip label={t("topbar.scheduledTasks")}>
+                <button
+                  className="topicbar__action-btn topicbar__action-btn--label"
+                  type="button"
+                  aria-label={t("topbar.scheduledTasks")}
+                  onClick={() => {
+                    closeTransientOverlays();
+                    setTasksPanelOpen(true);
+                  }}
+                >
+                  <Clock size={14} />
+                  <span>{t("topbar.scheduledTasks")}</span>
                 </button>
               </Tooltip>
             </div>
@@ -3120,6 +3162,21 @@ export default function App() {
               .catch((e) => console.warn("desktop preferences refresh failed", e));
           }}
         />
+      )}
+      {tasksPanelOpen && (
+        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setTasksPanelOpen(false); }}>
+          <div className="modal" style={{ maxWidth: 600 }}>
+            <div className="modal__header">
+              <h3>{t("topbar.scheduledTasks")}</h3>
+              <button className="modal__close" onClick={() => setTasksPanelOpen(false)}>
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div className="modal__body">
+              <ScheduledTasksPage tabId={activeTabId ?? ""} />
+            </div>
+          </div>
+        </div>
       )}
 
       <CommandPalette

@@ -46,6 +46,7 @@ import type {
   PromptHistoryResult,
   ProviderView,
   QuestionAnswer,
+  ScheduledTask,
   ServerView,
   SessionMeta,
   SettingsView,
@@ -54,6 +55,7 @@ import type {
   SkillView,
   SlashArgsResult,
   TabMeta,
+  TaskInput,
   TopicMeta,
   UpdateInfo,
   UpdateProgress,
@@ -244,6 +246,12 @@ export interface AppBindings {
   SetBotSettings(b: BotSettingsView): Promise<void>;
   SetBotSecret(envName: string, value: string): Promise<void>;
   ClearBotSecret(envName: string): Promise<void>;
+  GetScheduledTasks(tabID: string): Promise<ScheduledTask[]>;
+  AddScheduledTask(input: TaskInput): Promise<ScheduledTask>;
+  UpdateScheduledTask(input: TaskInput): Promise<ScheduledTask>;
+  DeleteScheduledTask(taskID: string): Promise<void>;
+  ToggleScheduledTask(taskID: string, enabled: boolean): Promise<void>;
+  GetScheduledNextRun(tabID: string): Promise<string>;
   StartBotConnectionInstall(provider: string, domain: string): Promise<BotInstallStartResult>;
   PollBotConnectionInstall(installID: string): Promise<BotInstallPollResult>;
   BotRuntimeStatus(): Promise<BotRuntimeStatusView>;
@@ -2444,6 +2452,12 @@ function makeMockApp(): AppBindings {
               : connection.credential,
           }));
         },
+        async GetScheduledTasks(_tabID: string): Promise<ScheduledTask[]> { return []; },
+        async AddScheduledTask(_input: TaskInput): Promise<ScheduledTask> { return { id: "mock", tabId: "", name: "", type: "interval", pattern: "", prompt: "", enabled: false, nextRun: "", createdAt: "", updatedAt: "" }; },
+        async UpdateScheduledTask(_input: TaskInput): Promise<ScheduledTask> { return { id: "mock", tabId: "", name: "", type: "interval", pattern: "", prompt: "", enabled: false, nextRun: "", createdAt: "", updatedAt: "" }; },
+        async DeleteScheduledTask(_taskID: string) {},
+        async ToggleScheduledTask(_taskID: string, _enabled: boolean) {},
+        async GetScheduledNextRun(_tabID: string): Promise<string> { return ""; },
         async BotRuntimeStatus() {
           const qqRunning = settings.bot.qq.enabled && settings.bot.qq.appId.trim() && settings.bot.qq.secretSet;
           const runningConnections = (qqRunning ? 1 : 0) + settings.bot.connections.filter((connection) => connection.enabled && connection.status === "connected").length;
